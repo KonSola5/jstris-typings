@@ -4008,14 +4008,19 @@ declare class View {
  * Class responsible for drawing the board in export.
  * Actually named `View` in-game.
  *
- * In order to modify this using TypeScript, you need to cast `View` to the type of this class:
+ * In order to modify this using TypeScript, you need to cast `View` to `ExportView`.
  * ```ts
- * (View as unknown as typeof ExportView).prototype.myMethod = function () { ... }
+ * const ExportView = View as unknown as ExportView
  * ```
  *
  * Make sure that you check for whether the `View` is the export one, to not accidentally overwrite the replayer `View`.
  */
-declare class ExportView {
+declare interface ExportView {
+  new (settings: { main: string }): ExportViewInstance;
+  readonly prototype: ExportViewInstance;
+}
+
+declare interface ExportViewInstance {
   g: Replayer;
   readonly MAIN: 0;
   readonly HOLD: 1;
@@ -4068,8 +4073,6 @@ declare class ExportView {
   };
 
   block_size?: number;
-
-  constructor(settings: { main: string });
 
   readSettings(): void;
   loadBG(id: number): void;
@@ -4904,9 +4907,9 @@ declare class Replay {
   afkQueue: unknown[];
   stream: ReplayStream;
   /** Bound to {@link Live.onReplaySaved | `Live.onReplaySaved(replayResponse)`} with `this` object being the `Live` instance. */
-  onSaved: (this: Live, replayResponse: Jstris.ReplayResponse) => void | null;
+  onSaved: ((this: Live, replayResponse: Jstris.ReplayResponse) => void) | null;
   /** Bound to {@link Game.onMove | `Game.onMove(replayAction)`} with `this` object being the `Game` instance. */
-  onMoveAdded: (this: Game, replayAction: ReplayAction) => void | null;
+  onMoveAdded: ((this: Game, replayAction: ReplayAction) => void) | null;
 
   add(replayAction: ReplayAction): void;
   clear(): void;
@@ -4976,7 +4979,7 @@ declare class MapManager {
 declare class ModeManager {
   constructor(game: Game);
   p: Game;
-  onReady: () => void | null;
+  onReady: (() => void) | null;
   modeId: number | null;
   modeData: object;
   lowestMapLine: number | null;
@@ -4987,8 +4990,8 @@ declare class ModeManager {
   soundCache: object;
   skinCache: object;
   startingTimeout: number | null;
-  unpauseHandler: () => void | null;
-  nextModeHandler: () => void | null;
+  unpauseHandler: (() => void) | null;
+  nextModeHandler: (() => void) | null;
   components: object;
   vars: object;
   eventTriggers: object;
